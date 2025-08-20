@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Centroid Visualization</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; background: #f9f9f9; }
+    canvas { background: #fff; border: 1px solid #ccc; margin-top: 20px; }
+    button { margin-top: 20px; padding: 8px 16px; font-size: 16px; }
+  </style>
+</head>
+<body>
+  <h1>Centroid Visualization</h1>
+  <canvas id="centroidCanvas" width="500" height="400"></canvas>
+  <br>
+  <button id="generateBtn">Generate Example</button>
+  <script>
+    const canvas = document.getElementById('centroidCanvas');
+    const ctx = canvas.getContext('2d');
+    const btn = document.getElementById('generateBtn');
+    const POINT_COUNT = 7;
+    const RADIUS = 6;
+
+    function randomPoints(n, w, h, margin=40) {
+      return Array.from({length: n}, () => [
+        Math.random() * (w - 2*margin) + margin,
+        Math.random() * (h - 2*margin) + margin
+      ]);
+    }
+
+    function centroid(points) {
+      const n = points.length;
+      const sum = points.reduce((acc, p) => [acc[0]+p[0], acc[1]+p[1]], [0,0]);
+      return [sum[0]/n, sum[1]/n];
+    }
+
+    function draw(points, centroidPt) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      // Draw dotted lines
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = '#888';
+      points.forEach(pt => {
+        ctx.beginPath();
+        ctx.moveTo(pt[0], pt[1]);
+        ctx.lineTo(centroidPt[0], centroidPt[1]);
+        ctx.stroke();
+      });
+      ctx.restore();
+      // Draw points
+      points.forEach(pt => {
+        ctx.beginPath();
+        ctx.arc(pt[0], pt[1], RADIUS, 0, 2*Math.PI);
+        ctx.fillStyle = '#0074D9';
+        ctx.fill();
+        ctx.strokeStyle = '#005fa3';
+        ctx.stroke();
+      });
+      // Draw centroid
+      ctx.beginPath();
+      ctx.arc(centroidPt[0], centroidPt[1], RADIUS+2, 0, 2*Math.PI);
+      ctx.fillStyle = '#FF4136';
+      ctx.fill();
+      ctx.strokeStyle = '#c22d1a';
+      ctx.stroke();
+    }
+
+    function generate() {
+      const pts = randomPoints(POINT_COUNT, canvas.width, canvas.height);
+      const cent = centroid(pts);
+      draw(pts, cent);
+    }
+
+    btn.onclick = generate;
+    generate(); // initial
+  </script>
+</body>
+</html>
